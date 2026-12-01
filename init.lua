@@ -388,20 +388,37 @@ require('lazy').setup({
 
       -- [[ Configure Telescope ]]
       -- See `:help telescope` and `:help telescope.setup()`
+      -- Global picker configuration, applied to every picker (LSP included).
+      --  Based on the dropdown theme (centered list, border, preview) so all
+      --  pickers share the look of the ui-select extension. The other
+      --  built-in themes are get_ivy() and get_cursor() — see `:h telescope.themes`.
+      local dropdown = require('telescope.themes').get_dropdown()
+      dropdown.winblend = 10
+      dropdown.prompt_prefix = '🔍 '
+      dropdown.path_display = { 'smart' }
+
       require('telescope').setup {
+        ---@diagnostic disable-next-line: missing-fields
+        defaults = dropdown,
         -- You can put your default mappings / updates / etc. in here
         --  All the info you're looking for is in `:help telescope.setup()`
         --
-        -- defaults = {
-        --   mappings = {
-        --     i = { ['<c-enter>'] = 'to_fuzzy_refine' },
-        --   },
-        -- },
         -- pickers = {}
         extensions = {
           ['ui-select'] = { require('telescope.themes').get_dropdown() },
         },
       }
+
+      -- Show line numbers in the picker preview window (matching `vim.o.number`),
+      -- as shown in the telescope README.
+      vim.api.nvim_create_autocmd('User', {
+        pattern = 'TelescopePreviewerLoaded',
+        callback = function(args)
+          if args.data.filetype ~= 'help' then
+            vim.wo.number = true
+          end
+        end,
+      })
 
       -- Enable Telescope extensions if they are installed
       pcall(require('telescope').load_extension, 'fzf')
