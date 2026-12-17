@@ -20,6 +20,14 @@ return {
   ---@type neotree.Config
   opts = {
     filesystem = {
+      -- Auto-refresh when files are added/removed/changed on disk.
+      use_libuv_file_watcher = true,
+      filtered_items = {
+        -- Show dotfiles by default (toggle with `H` in the tree).
+        visible = true,
+        hide_dotfiles = false,
+        hide_gitignored = false,
+      },
       window = {
         mappings = {
           ['\\'] = 'close_window',
